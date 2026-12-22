@@ -2,7 +2,7 @@ name: Sync GHCR to Aliyun ACR
 
 on:
   workflow_run:
-    workflows: ["Build LXQt CloudOS Based On openSUSE and Publish ISO"] # 改成原工作流的 name
+    workflows: ["Build LXQt OS With Nix"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -10,9 +10,12 @@ on:
 jobs:
   sync-to-acr:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      packages: read
+      contents: write
     uses: EdwardWoodhub/.github/.github/workflows/sync-ghcr-to-acr_v2.yml@main
     with:
-      oci_image_name: custom-image-name
-      source_tag: ${{ needs.build.outputs.release_tag || 'latest' }}
-      target_tag: ${{ needs.build.outputs.release_tag || '' }}
+      oci_image_name: my-nixos-lxqt-vm # 改成该仓库实际的 GHCR 镜像名（与仓库名一致则可删掉这行）
+      timeout_minutes: 90
+      update_latest_release: true       # 不需要把层数/体积追加到 Release 就改成 false
     secrets: inherit
